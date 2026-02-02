@@ -1,27 +1,22 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { getCurrent, getForecast, getUVIndex } from '../../api/weatherApi'
+import { getCurrent, getForecast } from '../../api/weatherApi'
 
 export const loadWeather = createAsyncThunk(
   'weather/load',
-  async ({ city, unit }, { rejectWithValue }) => {
+  async ({ city, unit, forceRefresh = false }, { rejectWithValue }) => {
     try {
-      const current = await getCurrent(city, unit)
+      const current = await getCurrent(city, unit, forceRefresh)
       if (current.cod !== 200) {
         return rejectWithValue(current.message)
       }
 
-      const forecast = await getForecast(city, unit)
-
-      const uvData = await getUVIndex(
-        current.coord.lat,
-        current.coord.lon
-      )
+      const forecast = await getForecast(city, unit, forceRefresh)
 
       return {
         city,
         current,
         forecast,
-        uv: uvData.current?.uvi ?? null
+        fetchedAt: Date.now()
       }
     } catch {
       return rejectWithValue('Failed to fetch weather')
@@ -39,7 +34,7 @@ const slice = createSlice({
         state[action.payload.city] = {
           current: action.payload.current,
           forecast: action.payload.forecast,
-          uv: action.payload.uv,
+          fetchedAt: action.payload.fetchedAt,
           error: null
         }
       })

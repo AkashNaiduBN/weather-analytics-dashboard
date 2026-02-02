@@ -3,31 +3,29 @@ const BASE = 'https://api.openweathermap.org/data/2.5'
 
 const cache = {}
 
-export async function fetchWithCache(url) {
+export async function fetchWithCache(url, force = false) {
   const now = Date.now()
-  if (cache[url] && now - cache[url].time < 60000) {
+  if (!force && cache[url] && now - cache[url].time < 60000) {
     return cache[url].data
   }
+
   const res = await fetch(url)
   const data = await res.json()
+
   cache[url] = { data, time: now }
   return data
 }
 
-export function getCurrent(city, unit) {
+export function getCurrent(city, unit, force = false) {
   return fetchWithCache(
-    `${BASE}/weather?q=${city}&units=${unit}&appid=${API_KEY}`
+    `${BASE}/weather?q=${city}&units=${unit}&appid=${API_KEY}`,
+    force
   )
 }
 
-export function getForecast(city, unit) {
+export function getForecast(city, unit, force = false) {
   return fetchWithCache(
-    `${BASE}/forecast?q=${city}&units=${unit}&appid=${API_KEY}`
-  )
-}
-
-export function getUVIndex(lat, lon) {
-  return fetchWithCache(
-    `${BASE}/onecall?lat=${lat}&lon=${lon}&exclude=minutely,hourly,daily,alerts&appid=${API_KEY}`
+    `${BASE}/forecast?q=${city}&units=${unit}&appid=${API_KEY}`,
+    force
   )
 }

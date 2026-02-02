@@ -64,7 +64,7 @@ export default function Dashboard() {
   }
 
   const refreshCity = city => {
-    dispatch(loadWeather({ city, unit }))
+    dispatch(loadWeather({ city, unit, force: true}))
   }
 
   const unitLabel = unit === 'metric' ? '°C' : '°F'
